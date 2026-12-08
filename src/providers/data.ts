@@ -1,63 +1,40 @@
-// import { createSimpleRestDataProvider } from "@refinedev/rest/simple-rest";
-// import { API_URL } from "./constants";
-// export const { dataProvider, kyInstance } = createSimpleRestDataProvider({
-//   apiURL: API_URL,
-// });
+import { BACKEND_BASE_URL } from "@/constants";
+import { ListResponse } from "@/types";
+import { createDataProvider, CreateDataProviderOptions } from "@refinedev/rest";
 
-import { BaseRecord, DataProvider, GetListResponse, GetListParams } from "@refinedev/core";
-import { Subject } from "@/types";
+const options: CreateDataProviderOptions = {
+  getList: {
+    getEndpoint: ({ resource }) => resource,
+    buildQueryParams: async ({ resource, pagination, filters }) => {
+      const page = pagination?.currentPage ?? 1;
+      const pageSize = pagination?.pageSize ?? 10;
+      const params: Record<string, string | number> = { page, limit: pageSize };
 
-const subjects: BaseRecord[] = [
-  {
-    id: "1",
-    code: "CS101",
-    name: "Introduction to Computer Science",
-    description: "An introduction to programming, algorithms, and core computer science concepts.",
-    department: "CS",
-    createdAt: "2026-01-15T09:00:00.000Z",
-  },
-  {
-    id: "2",
-    code: "MATH201",
-    name: "Linear Algebra",
-    description: "A study of vectors, matrices, and linear transformations with practical applications.",
-    department: "Math",
-    createdAt: "2026-01-16T09:00:00.000Z",
-  },
-  {
-    id: "3",
-    code: "ENG110",
-    name: "Academic Writing",
-    description: "Practice in research, clear argumentation, and academic writing.",
-    department: "English",
-    createdAt: "2026-01-17T09:00:00.000Z",
-  },
-] satisfies Subject[];
+      filters?.forEach((filter) => {
+        const field = "field" in filter ? filter.field : "";
+        const value = String(filter.value);
 
-export const dataProvider: DataProvider = {
-  getList: async <TData extends BaseRecord = BaseRecord>({
-    resource,
-  }: GetListParams): Promise<GetListResponse<TData>> => {
-    if (resource !== "subjects") return { data: [] as TData[], total: 0 };
+        if (resource === "subjects") {
+          if (field === "department") params.department = value;
+          if (field === "name" || field === "code") params.search = value;
+        }
+      });
 
-    return {
-      data: subjects as TData[],
-      total: subjects.length,
-    };
-  },
+      return params;
+    },
+    mapResponse: async (response) => {
+      const payload: ListResponse<unknown> = await response.json();
 
-  getOne: async () => {
-    throw new Error("This function is not provided in mock");
-  },
-  create: async () => {
-    throw new Error("This function is not provided in mock");
-  },
-  update: async () => {
-    throw new Error("This function is not provided in mock");
-  },
-  deleteOne: async () => {
-    throw new Error("This function is not provided in mock");
-  },
+      return payload.data ?? [];
+    },
+    getTotalCount: async (response) => {
+      const payload: ListResponse<unknown> = await response.json();
 
-  getApiUrl: () => "",
+      return payload.pagination?.total ?? payload.data?.length ?? 0;
+    },
+  },
 };
+
+const { dataProvider } = createDataProvider(BACKEND_BASE_URL, options);
+
+export { dataProvider };
