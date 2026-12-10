@@ -1,4 +1,5 @@
 import { ALLOWED_TYPES, CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET, MAX_FILE_SIZE } from "@/constants";
+import { Button } from "@/components/ui/button";
 import { UploadWidgetProps, UploadWidgetValue } from "@/types";
 import { UploadCloud } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -26,6 +27,8 @@ function UploadWidget({ value = null, onChange, disabled = false }: UploadWidget
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    let intervalId: number | undefined;
+
     const initializeWidget = () => {
       if (!window.cloudinary || widgetRef.current) return false;
 
@@ -35,7 +38,7 @@ function UploadWidget({ value = null, onChange, disabled = false }: UploadWidget
           uploadPreset: CLOUDINARY_UPLOAD_PRESET,
           multiple: false,
           maxFileSize: MAX_FILE_SIZE,
-          allowedFormat: ALLOWED_TYPES,
+          clientAllowedFormats: ALLOWED_TYPES,
         },
         (err, result) => {
           if (!err && result.event === "success") {
@@ -52,15 +55,22 @@ function UploadWidget({ value = null, onChange, disabled = false }: UploadWidget
       );
       return true;
     };
-    if (initializeWidget()) return;
 
-    const intervalId = window.setInterval(() => {
-      if (initializeWidget()) {
+    if (!initializeWidget()) {
+      intervalId = window.setInterval(() => {
+        if (initializeWidget()) {
+          window.clearInterval(intervalId);
+        }
+      }, 500);
+    }
+
+    return () => {
+      if (intervalId !== undefined) {
         window.clearInterval(intervalId);
       }
-    }, 500);
-
-    return window.clearInterval(intervalId);
+      widgetRef.current?.destroy();
+      widgetRef.current = null;
+    };
   }, []);
 
   const openWidget = () => {
@@ -75,6 +85,9 @@ function UploadWidget({ value = null, onChange, disabled = false }: UploadWidget
       {preview ? (
         <div className="upload-preview">
           <img src={preview.url} alt="uploaded file" width={600} height={300} />
+          <Button type="button" variant="outline" size="sm" onClick={openWidget} disabled={disabled}>
+            Replace banner
+          </Button>
         </div>
       ) : (
         <div
