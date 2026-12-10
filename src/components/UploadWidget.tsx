@@ -1,10 +1,9 @@
 import { ALLOWED_TYPES, CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET, MAX_FILE_SIZE } from "@/constants";
-import { UploadWidgetValue } from "@/types";
+import { UploadWidgetProps, UploadWidgetValue } from "@/types";
 import { UploadCloud } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function UploadWidget({ value = null, onChange, disabled = false }) {
+function UploadWidget({ value = null, onChange, disabled = false }: UploadWidgetProps) {
   const widgetRef = useRef<CloudinaryWidget | null>(null);
   const onChangeRef = useRef(onChange);
   const [preview, setPreview] = useState<UploadWidgetValue | null>(value);
@@ -14,9 +13,9 @@ function UploadWidget({ value = null, onChange, disabled = false }) {
   // Sync external value → internal preview
   useEffect(() => {
     setPreview(value);
-    if (!value) {
-      setDeleteToken(null);
-    }
+    // if (!value) {
+    //   setDeleteToken(null);
+    // }
   }, [value]);
 
   // Always keep latest onChange

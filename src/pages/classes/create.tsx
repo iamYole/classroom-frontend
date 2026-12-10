@@ -107,7 +107,7 @@ function ClassesCreate() {
                         <UploadWidget
                           value={field.value ? { url: field.value, publicId: bannerPublicId ?? "" } : null}
                           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                          onChange={(field: any, file: any) => setBannerImage(field, file)}
+                          onChange={(file: any) => setBannerImage(field, file)}
                         />
                         {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                       </Field>
