@@ -1,6 +1,24 @@
 import { BACKEND_BASE_URL } from "@/constants";
 import { ListResponse } from "@/types";
+import { HttpError } from "@refinedev/core";
 import { createDataProvider, CreateDataProviderOptions } from "@refinedev/rest";
+
+const buildHttpError = async (res: Response): Promise<HttpError> => {
+  let message = "Requst Failed !";
+
+  try {
+    const payload = (await res.json()) as { message?: string };
+
+    if (payload?.message) message = payload.message;
+  } catch {
+    // ignore error
+  }
+
+  return {
+    message,
+    statusCode: res.status,
+  };
+};
 
 const options: CreateDataProviderOptions = {
   getList: {
@@ -23,11 +41,14 @@ const options: CreateDataProviderOptions = {
       return params;
     },
     mapResponse: async (response) => {
+      if (!response.ok) throw await buildHttpError(response);
+
       const payload: ListResponse<unknown> = await response.clone().json();
 
       return payload.data ?? [];
     },
     getTotalCount: async (response) => {
+      if (!response.ok) throw await buildHttpError(response);
       const payload: ListResponse<unknown> = await response.clone().json();
 
       return payload.pagination?.total ?? payload.data?.length ?? 0;
