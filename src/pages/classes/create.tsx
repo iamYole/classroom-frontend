@@ -3,7 +3,7 @@ import { CreateView } from "@/components/refine-ui/views/create-view";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useBack } from "@refinedev/core";
+import { useBack, useList } from "@refinedev/core";
 
 import { classSchema } from "@/lib/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from "@/components/ui/input-group";
 import UploadWidget from "@/components/UploadWidget";
 import { Loader2 } from "lucide-react";
+import { Subject, User } from "@/types";
 
 function ClassesCreate() {
   const form = useForm({
@@ -28,7 +29,7 @@ function ClassesCreate() {
     },
     defaultValues: {
       name: "",
-      subjectId: "",
+      subjectId: 0,
       teacherId: "",
       capacity: 0,
       //   status: "",
@@ -39,18 +40,40 @@ function ClassesCreate() {
   });
 
   const {
+    refineCore: { onFinish },
     formState: { isSubmitting },
   } = form;
 
-  const items = [
-    { label: "Light", value: "light" },
-    { label: "Dark", value: "dark" },
-    { label: "System", value: "system" },
-  ];
+  const { query: subjectsQuery } = useList<Subject>({
+    resource: "subjects",
+    pagination: {
+      pageSize: 100,
+    },
+  });
+  const { query: teachersQuery } = useList<User>({
+    resource: "users",
+    filters: [
+      {
+        field: "role",
+        operator: "eq",
+        value: "teacher",
+      },
+    ],
+    pagination: {
+      pageSize: 100,
+    },
+  });
 
-  function onSubmit(data: z.infer<typeof classSchema>) {
+  const subjects = subjectsQuery?.data?.data || [];
+  const subjectsIsLoading = subjectsQuery.isLoading;
+
+  const teachers = teachersQuery?.data?.data || [];
+  const teachersIsLoading = teachersQuery.isLoading;
+
+  async function onSubmit(data: z.infer<typeof classSchema>) {
     try {
-      console.log(data);
+      await onFinish(data);
+      // console.log(data);
     } catch (error) {
       console.log("Error in creating a new class", error);
     }
@@ -142,15 +165,19 @@ function ClassesCreate() {
                         <FieldLabel htmlFor="form-rhf-demo-title">
                           Subject <span className="text-orange-600">*</span>
                         </FieldLabel>
-                        <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                        <Select
+                          name={field.name}
+                          value={field.value ? String(field.value) : ""}
+                          onValueChange={(value) => field.onChange(Number(value))}
+                        >
                           <SelectTrigger className="w-full">
                             <SelectValue placeholder="Select a subject" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectGroup>
-                              {items.map((item) => (
-                                <SelectItem key={item.value} value={item.value}>
-                                  {item.label}
+                              {subjects.map((item) => (
+                                <SelectItem key={item.id} value={String(item.id)} disabled={subjectsIsLoading}>
+                                  {item.name} ({item.code})
                                 </SelectItem>
                               ))}
                             </SelectGroup>
@@ -175,9 +202,9 @@ function ClassesCreate() {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectGroup>
-                              {items.map((item) => (
-                                <SelectItem key={item.value} value={item.value}>
-                                  {item.label}
+                              {teachers.map((item) => (
+                                <SelectItem key={item.id} value={item.id} disabled={teachersIsLoading}>
+                                  {item.name}
                                 </SelectItem>
                               ))}
                             </SelectGroup>

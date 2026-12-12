@@ -33,8 +33,7 @@ export const classSchema = z.object({
     .string({ required_error: "Description is required" })
     .min(5, "Description must be at least 5 characters"),
   subjectId: z.coerce
-    // .number({
-    .string({
+    .number({
       required_error: "Subject is required",
       invalid_type_error: "Subject is required",
     })
