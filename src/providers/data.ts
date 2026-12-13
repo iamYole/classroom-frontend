@@ -1,5 +1,5 @@
 import { BACKEND_BASE_URL } from "@/constants";
-import { CreateResponse, ListResponse } from "@/types";
+import { CreateResponse, GetOneResponse, ListResponse } from "@/types";
 import { HttpError } from "@refinedev/core";
 import { createDataProvider, CreateDataProviderOptions } from "@refinedev/rest";
 
@@ -62,6 +62,16 @@ const options: CreateDataProviderOptions = {
       const payload: ListResponse<unknown> = await response.clone().json();
 
       return payload.pagination?.total ?? payload.data?.length ?? 0;
+    },
+  },
+  getOne: {
+    getEndpoint: ({ resource, id }) => `${resource}/${id}`,
+    mapResponse: async (response) => {
+      if (!response.ok) throw await buildHttpError(response);
+
+      const json: GetOneResponse<unknown> = await response.json();
+
+      return Array.isArray(json.data) ? json.data[0] : json.data;
     },
   },
   create: {
