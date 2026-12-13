@@ -14,7 +14,9 @@ import Dashboard from "./pages/dashboard";
 import { dataProvider } from "./providers/data";
 import SubjectsList from "./pages/subjects/list";
 import SubjectsCreate from "./pages/subjects/create";
+
 import ClassesList from "./pages/classes/list";
+import ClassesShow from "./pages/classes/show";
 import ClassesCreate from "./pages/classes/create";
 
 function App() {
@@ -47,6 +49,7 @@ function App() {
                 {
                   name: "classes",
                   list: "/classes",
+                  show: "/classes/show/:id",
                   create: "/classes/create",
                   meta: { label: "Classes", icon: <GraduationCap /> },
                 },
@@ -68,6 +71,7 @@ function App() {
                   <Route path="/classes">
                     <Route index element={<ClassesList />} />
                     <Route path="create" element={<ClassesCreate />} />
+                    <Route path="show/:id" element={<ClassesShow />} />
                   </Route>
                 </Route>
               </Routes>

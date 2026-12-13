@@ -11,6 +11,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Subject, User } from "@/types";
+import { ShowButton } from "@/components/refine-ui/buttons/show";
 
 type ClassListItem = {
   id: number;
@@ -55,11 +56,7 @@ function ClassesList() {
           size: 100,
           header: () => <p className="column-title ml-2">Banner</p>,
           cell: ({ getValue }) => (
-            <img
-              src={getValue<string>()}
-              alt="Class banner"
-              className="h-10 w-16 rounded object-cover"
-            />
+            <img src={getValue<string>()} alt="Class banner" className="h-10 w-16 rounded object-cover" />
           ),
         },
         {
@@ -101,6 +98,23 @@ function ClassesList() {
           size: 120,
           header: () => <p className="column-title">Capacity</p>,
           cell: ({ getValue }) => <span>{getValue<number>()}</span>,
+        },
+        {
+          id: "details",
+          accessorKey: "capacity",
+          size: 140,
+          header: () => <p className="column-title">Details</p>,
+          cell: ({ row }) => (
+            <ShowButton
+              // key={row.original.id}
+              resource="classes"
+              variant="outline"
+              recordItemId={row.original.id}
+              size="sm"
+            >
+              View
+            </ShowButton>
+          ),
         },
       ],
       [],
